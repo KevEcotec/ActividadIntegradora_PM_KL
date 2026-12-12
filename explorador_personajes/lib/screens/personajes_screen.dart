@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/personaje.dart';
 import '../services/personaje_service.dart';
+import '../widgets/personaje_imagen.dart';
+import 'personaje_detalle_screen.dart';
 
 class PersonajesScreen extends StatefulWidget {
   const PersonajesScreen({required this.servicio, super.key});
@@ -64,21 +66,22 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
             itemCount: personajes.length,
             itemBuilder: (context, index) {
               final personaje = personajes[index];
-              const icono = Icon(Icons.person_outline);
 
               return Card(
                 child: ListTile(
-                  leading: personaje.imagenUrl.isEmpty
-                      ? icono
-                      : Image.network(
-                          personaje.imagenUrl,
-                          width: 48,
-                          height: 48,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => icono,
-                        ),
+                  leading: PersonajeImagen(url: personaje.imagenUrl, lado: 48),
                   title: Text(personaje.nombre),
                   subtitle: Text(personaje.especie),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (context) =>
+                            PersonajeDetalleScreen(personaje: personaje),
+                      ),
+                    );
+                  },
                 ),
               );
             },

@@ -49,5 +49,12 @@ void main() {
 
     expect(servicio.consultas, 2);
     expect(find.text('Rick Sanchez'), findsOneWidget);
+
+    await tester.tap(find.text('Rick Sanchez'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detalle del personaje'), findsOneWidget);
+    expect(find.text('Estado: Alive'), findsOneWidget);
+    expect(servicio.consultas, 2);
   });
 }
