@@ -1,30 +1,53 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:async';
 
+import 'package:explorador_personajes/models/personaje.dart';
+import 'package:explorador_personajes/screens/personajes_screen.dart';
+import 'package:explorador_personajes/services/personaje_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:explorador_personajes/main.dart';
+class ServicioDePrueba extends PersonajeService {
+  final primeraConsulta = Completer<List<Personaje>>();
+  int consultas = 0;
+
+  @override
+  Future<List<Personaje>> obtenerPersonajes() {
+    consultas++;
+    if (consultas == 1) {
+      return primeraConsulta.future;
+    }
+
+    return Future.value(const [
+      Personaje(
+        id: 1,
+        nombre: 'Rick Sanchez',
+        estado: 'Alive',
+        especie: 'Human',
+        imagenUrl: '',
+      ),
+    ]);
+  }
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Muestra carga, error y personajes al reintentar', (
+    tester,
+  ) async {
+    final servicio = ServicioDePrueba();
+    await tester.pumpWidget(
+      MaterialApp(home: PersonajesScreen(servicio: servicio)),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    servicio.primeraConsulta.completeError(Exception('Sin conexión'));
+    await tester.pumpAndSettle();
+    expect(find.text('No se pudieron cargar los personajes.'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(servicio.consultas, 2);
+    expect(find.text('Rick Sanchez'), findsOneWidget);
   });
 }
