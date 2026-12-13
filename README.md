@@ -11,6 +11,94 @@ La aplicación muestra un indicador mientras espera la respuesta de la API. Si l
 
 El proyecto aplica los conceptos trabajados en clase: consumo de una API REST con `http` y `async/await`, transformación de JSON mediante el modelo `Personaje`, navegación entre pantallas con `Navigator` y validación de un formulario de búsqueda.
 
+Detalles técnicos:
+
+## Datos del autor y del equipo
+
+| Campo | Información |
+|---|---|
+| Autor | Kevin Lara Gudiño |
+| Usuario de GitHub | [@KevEcotec](https://github.com/KevEcotec) |
+| Institución | Universidad Ecotec |
+| Asignatura | Programación para Dispositivos Móviles (Programación IV) |
+| Docente | Gregorio Cruz |
+| Colaboradores invitados | [@eduargomez1289-ui](https://github.com/eduargomez1289-ui) y [@Estalin34](https://github.com/Estalin34) |
+
+## Tecnologías y paquetes
+
+| Tecnología o paquete | Uso en la aplicación |
+|---|---|
+| Flutter y Dart | Desarrollo de las pantallas, la navegación y el modelo de datos `Personaje`. |
+| `material_ui` | Componentes de interfaz como tarjetas, formularios, botones y barra de navegación. |
+| `http` | Consultas asíncronas a la [Rick and Morty API](https://rickandmortyapi.com/documentation). |
+| `shared_preferences` | Guardado y recuperación de la preferencia entre modo claro y oscuro mediante `SharedPreferencesAsync`. |
+| `flutter_test` | Pruebas del modelo y del catálogo, incluidas la validación de la búsqueda y la recuperación tras un error. |
+
+## Cómo ejecutar el proyecto
+
+Se necesita Git, Flutter y conexión a internet para consultar la API. Para la prueba web se puede usar Chrome. Para ejecutar la aplicación en Android, se necesita un emulador o un dispositivo configurado.
+
+```bash
+git clone https://github.com/KevEcotec/ActividadIntegradora_PM_KL.git
+cd ActividadIntegradora_PM_KL/explorador_personajes
+flutter pub get
+flutter run -d chrome
+```
+
+Para ejecutar en Android, inicia el emulador o conecta el dispositivo y usa `flutter devices` para identificarlo. Luego ejecuta `flutter run -d ID_DEL_DISPOSITIVO`.
+
+Para revisar el código y ejecutar las pruebas:
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Investigación aplicada · Modo claro y oscuro persistente
+
+Implementé esta funcionalidad para que el usuario pueda elegir el tema desde **Configuración** y conservar su elección al volver a abrir la app.
+
+La pantalla de Configuración envía el valor del interruptor a `MyApp`. Allí, `setState` actualiza `themeMode` y `SharedPreferencesAsync` guarda el valor con la clave `modo_oscuro`. Al iniciar la aplicación, `main()` lee esa clave antes de mostrar la primera pantalla. Si todavía no hay una preferencia guardada, la app inicia con el tema claro.
+
+```dart
+// Al iniciar la aplicación.
+final modoOscuro = await preferencias.getBool(claveTema) ?? false;
+
+// Al cambiar el interruptor en Configuración.
+setState(() {
+  _modoOscuro = activo;
+});
+await _preferencias.setBool(claveTema, activo);
+```
+
+Una dificultad durante la integración fue que el catálogo intentaba abrir `ConfiguracionScreen` cuando el archivo todavía no contenía la clase. Lo resolví completando la pantalla y conectando el interruptor con `MyApp`. Para comprobar la persistencia, se activa el modo oscuro, se cierra la aplicación y se vuelve a abrir para revisar que el tema se conserve.
+
+### Fuentes consultadas
+
+1. [Flutter API — `MaterialApp.themeMode`](https://api.flutter.dev/flutter/material/MaterialApp/themeMode.html). Explica cómo se selecciona el tema claro u oscuro.
+2. [Flutter Cookbook — Uso de temas para compartir colores y estilos](https://docs.flutter.dev/cookbook/design/themes). Sirvió para configurar la apariencia general con `ThemeData`.
+3. [pub.dev — `shared_preferences`](https://pub.dev/packages/shared_preferences). Documenta cómo guardar y recuperar valores booleanos con `SharedPreferencesAsync`.
+
+## Aportes en GitHub
+
+Revisé los siguientes proyectos y publiqué una sugerencia concreta en cada repositorio:
+
+| Proyecto | Sugerencia | Evidencia |
+|---|---|---|
+| Recetario de Jaime Valencia | Mostrar los ingredientes y la preparación originales si falla la traducción, conservando el botón **Reintentar**. | [Issue #1](https://github.com/jaime-valencia20/Integradora_Recetario/issues/1) |
+| Mi Tienda de Estalin | Cambiar el texto del botón y el mensaje de confirmación según se agregue o se quite un producto de favoritos. | [Issue #6](https://github.com/Estalin34/IntegrativeActivityd1/issues/6) |
+
+[Pull Requests del repositorio del proyecto](https://github.com/KevEcotec/ActividadIntegradora_PM_KL/pulls).
+
+## Uso de inteligencia artificial
+
+Utilicé ChatGPT como apoyo para analizar la consigna, planificar la aplicación, entender conceptos de Flutter y Dart, preparar fragmentos de código y diagnosticar errores de ejecución y de Git. También me ayudó a organizar la documentación y a revisar la redacción del README. Apliqué cambios manualmente en Visual Studio Code y registré los avances en GitHub. El detalle de los usos y las partes asistidas se incluye en la declaración firmada del informe de evidencias.
+
+## APK y versiones
+
+- [Página de Releases del proyecto](https://github.com/KevEcotec/ActividadIntegradora_PM_KL/releases).
+- [Archivo ZIP de instalación en el repositorio](https://github.com/KevEcotec/ActividadIntegradora_PM_KL/blob/main/R%26M%20Personajes_KL.zip).
+
 Funcionamiento de app, ejecutada desde el navegador:
 <img width="1916" height="1015" alt="image" src="https://github.com/user-attachments/assets/ada864f4-5c32-4a60-8ac5-e1dab24341b3" />
 
