@@ -42,6 +42,8 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
   void _buscar() {
     if (_formKey.currentState?.validate() != true) return;
 
+    FocusScope.of(context).unfocus(); 
+
     setState(() {
       _textoBusqueda = _busquedaController.text.trim().toLowerCase();
     });
@@ -190,8 +192,19 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
               ),
               Expanded(
                 child: visibles.isEmpty
-                    ? const Center(child: Text('No se encontraron personajes.'))
-                    : lista,
+    ? Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('No se encontraron personajes.'),
+            TextButton(
+              onPressed: _limpiarBusqueda,
+              child: const Text('Ver todos los personajes'),
+            ),
+          ],
+        ),
+      )
+    : lista,
               ),
             ],
           );
