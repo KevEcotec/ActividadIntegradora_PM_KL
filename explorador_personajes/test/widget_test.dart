@@ -65,42 +65,42 @@ void main() {
     expect(servicio.consultas, 2);
   });
 
-testWidgets('Valida el nombre antes de buscar personajes', (tester) async {
-  final servicio = ServicioDePrueba();
+  testWidgets('Valida el nombre antes de buscar personajes', (tester) async {
+    final servicio = ServicioDePrueba();
 
-  await tester.pumpWidget(
-    MaterialApp(
-      home: PersonajesScreen(servicio: servicio, alCambiarTema: (_) {}),
-    ),
-  );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PersonajesScreen(servicio: servicio, alCambiarTema: (_) {}),
+      ),
+    );
 
-  servicio.primeraConsulta.complete(const [
-    Personaje(
-      id: 1,
-      nombre: 'Rick Sanchez',
-      estado: 'Alive',
-      especie: 'Human',
-      imagenUrl: '',
-    ),
-  ]);
-  await tester.pumpAndSettle();
+    servicio.primeraConsulta.complete(const [
+      Personaje(
+        id: 1,
+        nombre: 'Rick Sanchez',
+        estado: 'Alive',
+        especie: 'Human',
+        imagenUrl: '',
+      ),
+    ]);
+    await tester.pumpAndSettle();
 
-  final campo = find.byType(TextFormField);
-  final botonBuscar = find.text('Buscar');
+    final campo = find.byType(TextFormField);
+    final botonBuscar = find.text('Buscar');
 
-  await tester.tap(botonBuscar);
-  await tester.pumpAndSettle();
-  expect(find.text('Escribe un nombre.'), findsOneWidget);
+    await tester.tap(botonBuscar);
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe un nombre.'), findsOneWidget);
 
-  await tester.enterText(campo, 'R');
-  await tester.tap(botonBuscar);
-  await tester.pumpAndSettle();
-  expect(find.text('Escribe al menos 2 caracteres.'), findsOneWidget);
+    await tester.enterText(campo, 'R');
+    await tester.tap(botonBuscar);
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe al menos 2 caracteres.'), findsOneWidget);
 
-  await tester.enterText(campo, 'rick');
-  await tester.tap(botonBuscar);
-  await tester.pumpAndSettle();
-  expect(find.text('Rick Sanchez'), findsOneWidget);
-  expect(find.text('Escribe al menos 2 caracteres.'), findsNothing);
-});
+    await tester.enterText(campo, 'rick');
+    await tester.tap(botonBuscar);
+    await tester.pumpAndSettle();
+    expect(find.text('Rick Sanchez'), findsOneWidget);
+    expect(find.text('Escribe al menos 2 caracteres.'), findsNothing);
+  });
 }

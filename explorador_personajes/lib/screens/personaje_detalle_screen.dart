@@ -10,6 +10,13 @@ class PersonajeDetalleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const estados = {
+      'Alive': 'Vivo',
+      'Dead': 'Muerto',
+      'unknown': 'Desconocido',
+    };
+
+    final estado = estados[personaje.estado] ?? 'Desconocido';
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle del personaje')),
       body: Center(
@@ -27,7 +34,7 @@ class PersonajeDetalleScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text('Especie: ${personaje.especie}'),
-              Text('Estado: ${personaje.estado}'),
+              Text('Estado: $estado'),
             ],
           ),
         ),
