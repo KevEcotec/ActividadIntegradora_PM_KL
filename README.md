@@ -29,5 +29,20 @@ Modo oscuro activado:
 
 
 
+Capturas de Pantalla, del proceso de instalación de la aplicación a partir de un archivo apk en mi dispositivo móvil.
+
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 58 AM (4)" src="https://github.com/user-attachments/assets/c4b54348-b68c-415a-8c2b-d851cd9626a9" />
+<img width="1220" height="2712" alt="WhatsApp Image 2026-12-13 at 12 36 58 AM (3)" src="https://github.com/user-attachments/assets/8a40bb33-e399-4bbc-af95-5cb0ce1d4c33" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 58 AM (2)" src="https://github.com/user-attachments/assets/f08feacb-8dcd-4be2-8f4c-9b68720a8a4e" />
+<img width="1220" height="2712" alt="WhatsApp Image 2026-12-13 at 12 36 58 AM (1)" src="https://github.com/user-attachments/assets/e3919ac9-9f27-4fa1-a803-38ff62c048bd" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 57 AM" src="https://github.com/user-attachments/assets/476dd85b-d858-4d13-93cd-27aad90abca9" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 57 AM (6)" src="https://github.com/user-attachments/assets/0d9225cc-7ae8-4e78-8e4e-8511d45d8e75" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 57 AM (5)" src="https://github.com/user-attachments/assets/fbe7891b-ea5d-4a3d-be07-200c13fac28b" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 57 AM (4)" src="https://github.com/user-attachments/assets/74656f27-88ad-4024-a787-f8d62307b7ae" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 57 AM (3)" src="https://github.com/user-attachments/assets/35809fc7-06fd-44be-bceb-3eca173b72e8" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 57 AM (2)" src="https://github.com/user-attachments/assets/362a8a47-286a-4c89-a345-6011c12d3387" />
+<img width="575" height="1280" alt="WhatsApp Image 2026-12-13 at 12 36 57 AM (1)" src="https://github.com/user-attachments/assets/6b57263b-d7ae-4609-9944-8bd726c59ff5" />
+<img width="1220" height="2712" alt="WhatsApp Image 2026-12-13 at 12 36 58 AM" src="https://github.com/user-attachments/assets/e773eb3a-f301-429c-a0fc-7c65de01e9da" />
+
 
 
