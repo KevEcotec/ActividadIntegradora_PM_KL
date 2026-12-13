@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../models/personaje.dart';
 import '../services/personaje_service.dart';
@@ -6,7 +6,10 @@ import '../widgets/personaje_imagen.dart';
 import 'personaje_detalle_screen.dart';
 
 class PersonajesScreen extends StatefulWidget {
-  const PersonajesScreen({required this.servicio, super.key});
+  const PersonajesScreen({
+    super.key,
+    required this.servicio,
+  });
 
   final PersonajeService servicio;
 
@@ -16,6 +19,11 @@ class PersonajesScreen extends StatefulWidget {
 
 class _PersonajesScreenState extends State<PersonajesScreen> {
   late Future<List<Personaje>> _consulta;
+
+  final _formKey = GlobalKey<FormState>();
+  final _busquedaController = TextEditingController();
+
+  String _textoBusqueda = '';
 
   @override
   void initState() {
@@ -29,15 +37,46 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
     });
   }
 
+  void _buscar() {
+    if (_formKey.currentState?.validate() != true) {
+      return;
+    }
+
+    setState(() {
+      _textoBusqueda =
+          _busquedaController.text.trim().toLowerCase();
+    });
+  }
+
+  void _limpiarBusqueda() {
+    _formKey.currentState?.reset();
+    _busquedaController.clear();
+
+    setState(() {
+      _textoBusqueda = '';
+    });
+  }
+
+  @override
+  void dispose() {
+    _busquedaController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Personajes')),
+      appBar: AppBar(
+        title: const Text('Personajes'),
+      ),
       body: FutureBuilder<List<Personaje>>(
         future: _consulta,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
 
           if (snapshot.hasError) {
@@ -45,7 +84,9 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('No se pudieron cargar los personajes.'),
+                  const Text(
+                    'No se pudieron cargar los personajes.',
+                  ),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: _reintentar,
@@ -57,34 +98,85 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
           }
 
           final personajes = snapshot.data ?? [];
+
           if (personajes.isEmpty) {
-            return const Center(child: Text('No hay personajes para mostrar.'));
+            return const Center(
+              child: Text('No hay personajes para mostrar.'),
+            );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(12),
-            itemCount: personajes.length,
-            itemBuilder: (context, index) {
-              final personaje = personajes[index];
+          final personajesFiltrados = personajes.where((personaje) {
+            return personaje.nombre
+                .toLowerCase()
+                .contains(_textoBusqueda);
+          }).toList();
 
-              return Card(
-                child: ListTile(
-                  leading: PersonajeImagen(url: personaje.imagenUrl, lado: 48),
-                  title: Text(personaje.nombre),
-                  subtitle: Text(personaje.especie),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.push<void>(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (context) =>
-                            PersonajeDetalleScreen(personaje: personaje),
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Form(
+                  key: _formKey,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _busquedaController,
+                          decoration: const InputDecoration(
+                            labelText: 'Buscar personaje',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.search),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        onPressed: _buscar,
+                        icon: const Icon(Icons.search),
+                      ),
+                      IconButton(
+                        onPressed: _limpiarBusqueda,
+                        icon: const Icon(Icons.clear),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: personajesFiltrados.length,
+                  itemBuilder: (context, index) {
+                    final personaje =
+                        personajesFiltrados[index];
+
+                    return Card(
+                      child: ListTile(
+                        leading: PersonajeImagen(
+                          url: personaje.imagenUrl,
+                          lado: 48,
+                        ),
+                        title: Text(personaje.nombre),
+                        subtitle: Text(personaje.especie),
+                        trailing:
+                            const Icon(Icons.chevron_right),
+                        onTap: () {
+                          Navigator.push<void>(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (context) =>
+                                  PersonajeDetalleScreen(
+                                personaje: personaje,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     );
                   },
                 ),
-              );
-            },
+              ),
+            ],
           );
         },
       ),
