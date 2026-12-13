@@ -1,17 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/personaje.dart';
 import '../services/personaje_service.dart';
 import '../widgets/personaje_imagen.dart';
 import 'personaje_detalle_screen.dart';
+import 'configuracion_screen.dart';
 
 class PersonajesScreen extends StatefulWidget {
   const PersonajesScreen({
-    super.key,
     required this.servicio,
+    required this.alCambiarTema,
+    super.key,
   });
 
   final PersonajeService servicio;
+  final ValueChanged<bool> alCambiarTema;
 
   @override
   State<PersonajesScreen> createState() => _PersonajesScreenState();
@@ -22,7 +25,6 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
 
   final _formKey = GlobalKey<FormState>();
   final _busquedaController = TextEditingController();
-
   String _textoBusqueda = '';
 
   @override
@@ -38,13 +40,10 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
   }
 
   void _buscar() {
-    if (_formKey.currentState?.validate() != true) {
-      return;
-    }
+    if (_formKey.currentState?.validate() != true) return;
 
     setState(() {
-      _textoBusqueda =
-          _busquedaController.text.trim().toLowerCase();
+      _textoBusqueda = _busquedaController.text.trim().toLowerCase();
     });
   }
 
@@ -68,15 +67,27 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Personajes'),
+        actions: [
+          IconButton(
+            tooltip: 'Configuración',
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) =>
+                      ConfiguracionScreen(alCambiarTema: widget.alCambiarTema),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: FutureBuilder<List<Personaje>>(
         future: _consulta,
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -84,9 +95,7 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'No se pudieron cargar los personajes.',
-                  ),
+                  const Text('No se pudieron cargar los personajes.'),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: _reintentar,
@@ -100,16 +109,38 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
           final personajes = snapshot.data ?? [];
 
           if (personajes.isEmpty) {
-            return const Center(
-              child: Text('No hay personajes para mostrar.'),
-            );
+            return const Center(child: Text('No hay personajes para mostrar.'));
           }
 
-          final personajesFiltrados = personajes.where((personaje) {
-            return personaje.nombre
-                .toLowerCase()
-                .contains(_textoBusqueda);
+          final visibles = personajes.where((personaje) {
+            return personaje.nombre.toLowerCase().contains(_textoBusqueda);
           }).toList();
+
+          final lista = ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: visibles.length,
+            itemBuilder: (context, index) {
+              final personaje = visibles[index];
+
+              return Card(
+                child: ListTile(
+                  leading: PersonajeImagen(url: personaje.imagenUrl, lado: 48),
+                  title: Text(personaje.nombre),
+                  subtitle: Text(personaje.especie),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (context) =>
+                            PersonajeDetalleScreen(personaje: personaje),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          );
 
           return Column(
             children: [
@@ -117,64 +148,50 @@ class _PersonajesScreenState extends State<PersonajesScreen> {
                 padding: const EdgeInsets.all(12),
                 child: Form(
                   key: _formKey,
-                  child: Row(
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _busquedaController,
-                          decoration: const InputDecoration(
-                            labelText: 'Buscar personaje',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.search),
-                          ),
+                      TextFormField(
+                        controller: _busquedaController,
+                        decoration: const InputDecoration(
+                          labelText: 'Buscar entre los personajes cargados',
                         ),
+                        textInputAction: TextInputAction.search,
+                        onFieldSubmitted: (_) => _buscar(),
+                        validator: (valor) {
+                          final texto = valor?.trim() ?? '';
+
+                          if (texto.isEmpty) {
+                            return 'Escribe un nombre.';
+                          }
+
+                          if (texto.length < 2) {
+                            return 'Escribe al menos 2 caracteres.';
+                          }
+
+                          return null;
+                        },
                       ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        onPressed: _buscar,
-                        icon: const Icon(Icons.search),
-                      ),
-                      IconButton(
-                        onPressed: _limpiarBusqueda,
-                        icon: const Icon(Icons.clear),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          FilledButton(
+                            onPressed: _buscar,
+                            child: const Text('Buscar'),
+                          ),
+                          TextButton(
+                            onPressed: _limpiarBusqueda,
+                            child: const Text('Limpiar'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: personajesFiltrados.length,
-                  itemBuilder: (context, index) {
-                    final personaje =
-                        personajesFiltrados[index];
-
-                    return Card(
-                      child: ListTile(
-                        leading: PersonajeImagen(
-                          url: personaje.imagenUrl,
-                          lado: 48,
-                        ),
-                        title: Text(personaje.nombre),
-                        subtitle: Text(personaje.especie),
-                        trailing:
-                            const Icon(Icons.chevron_right),
-                        onTap: () {
-                          Navigator.push<void>(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (context) =>
-                                  PersonajeDetalleScreen(
-                                personaje: personaje,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
+                child: visibles.isEmpty
+                    ? const Center(child: Text('No se encontraron personajes.'))
+                    : lista,
               ),
             ],
           );

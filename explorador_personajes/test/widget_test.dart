@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:explorador_personajes/models/personaje.dart';
 import 'package:explorador_personajes/screens/personajes_screen.dart';
 import 'package:explorador_personajes/services/personaje_service.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 class ServicioDePrueba extends PersonajeService {
   final primeraConsulta = Completer<List<Personaje>>();
@@ -13,6 +13,7 @@ class ServicioDePrueba extends PersonajeService {
   @override
   Future<List<Personaje>> obtenerPersonajes() {
     consultas++;
+
     if (consultas == 1) {
       return primeraConsulta.future;
     }
@@ -34,14 +35,19 @@ void main() {
     tester,
   ) async {
     final servicio = ServicioDePrueba();
+
     await tester.pumpWidget(
-      MaterialApp(home: PersonajesScreen(servicio: servicio)),
+      MaterialApp(
+        home: PersonajesScreen(servicio: servicio, alCambiarTema: (_) {}),
+      ),
     );
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     servicio.primeraConsulta.completeError(Exception('Sin conexión'));
+
     await tester.pumpAndSettle();
+
     expect(find.text('No se pudieron cargar los personajes.'), findsOneWidget);
 
     await tester.tap(find.text('Reintentar'));
@@ -54,6 +60,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Detalle del personaje'), findsOneWidget);
+
     expect(find.text('Estado: Alive'), findsOneWidget);
     expect(servicio.consultas, 2);
   });
